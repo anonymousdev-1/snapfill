@@ -37,4 +37,7 @@ struct AppConstants {
 
     static let koFiURL = URL(string: "https://ko-fi.com/T6S12AUCBR")!
     static let githubURL = URL(string: "https://github.com/anonymousdev-1")!
+
+    /// Couleur officielle du widget Ko-fi (#72A4F2).
+    static let kofiBlue = Color(red: 0x72 / 255.0, green: 0xA4 / 255.0, blue: 0xF2 / 255.0)
 }

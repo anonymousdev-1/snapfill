@@ -57,7 +57,7 @@
 SnapFill/                      # SwiftUI app sources
   SnapFillApp.swift
   ContentView.swift            # form screen
-  SettingsView.swift           # profiles + Ko-fi / GitHub
+  SettingsView.swift           # profiles + Ko-fi / GitHub support buttons
   ZendeskClient.swift          # anonymous requests API
   Resources/                   # 39-language Localizable.xcstrings + InfoPlist.strings
 project.yml                    # XcodeGen project spec
@@ -82,10 +82,19 @@ Or run **Actions → « Build SnapFill IPA »** (workflow dispatch) and download
 
 ## 💛 Support / Soutien
 
-<a href="https://ko-fi.com/T6S12AUCBR" target="_blank">☕ <b>Ko-fi</b> — https://ko-fi.com/T6S12AUCBR</a>
+If SnapFill helps you, you can support its development ❤️
+Si SnapFill vous est utile, vous pouvez soutenir son développement ❤️
 
-- **GitHub** : [github.com/anonymousdev-1](https://github.com/anonymousdev-1)
+<p align="center">
+
+[![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/T6S12AUCBR)
+
+[![GitHub](https://img.shields.io/badge/GitHub-anonymousdev--1-181717?style=flat&logo=github&logoColor=white&label=GitHub&color=181717)](https://github.com/anonymousdev-1)
+
+</p>
+
 - **Ko-fi** : [ko-fi.com/T6S12AUCBR](https://ko-fi.com/T6S12AUCBR)
+- **GitHub** : [github.com/anonymousdev-1](https://github.com/anonymousdev-1)
 
 ---
 

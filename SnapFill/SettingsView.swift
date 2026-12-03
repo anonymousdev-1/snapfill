@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Réglages : gestion des profils + section « À propos » (Ko-fi / GitHub).
+/// Réglages : gestion des profils + section « À propos » + boutons de soutien (Ko-fi / GitHub).
 struct SettingsView: View {
     @StateObject private var profiles = ProfileManager.shared
     @Environment(\.dismiss) private var dismiss
@@ -57,23 +57,11 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                // MARK: À propos & liens
+                // MARK: À propos
                 Section(String(localized: "settings.about")) {
                     Text(String(localized: "about.description"))
                         .font(.callout)
                         .foregroundStyle(.secondary)
-
-                    Button {
-                        openURL(AppConstants.koFiURL)
-                    } label: {
-                        Label(String(localized: "button.kofi"), systemImage: "heart.fill")
-                    }
-
-                    Button {
-                        openURL(AppConstants.githubURL)
-                    } label: {
-                        Label(String(localized: "button.github"), systemImage: "mark.github")
-                    }
                 }
             }
             .navigationTitle(String(localized: "settings.title"))
@@ -84,6 +72,7 @@ struct SettingsView: View {
                         showEditor = true
                     } label: {
                         Image(systemName: "plus")
+                            .accessibilityLabel(String(localized: "button.addProfile"))
                     }
                 }
             }
@@ -99,13 +88,79 @@ struct SettingsView: View {
             } message: {
                 Text(String(localized: "alert.delete.message"))
             }
+            // Boutons de soutien collés en bas des Réglages (style calcul'ette)
+            .safeAreaInset(edge: .bottom) {
+                SupportFooterView()
+                    .padding(.horizontal)
+                    .padding(.vertical, 20)
+                    .background(Color(.systemGroupedBackground).ignoresSafeArea(edges: .bottom))
+            }
         }
     }
 
     @State private var pendingDelete: UUID?
+}
 
-    private func openURL(_ url: URL) {
+// MARK: - Boutons de soutien (Ko-fi + GitHub)
+
+/// Reproduit nativement le widget de soutien de calcul'ette :
+/// bouton Ko-fi (bleu #72A4F2, tasse + cœur) et bouton GitHub (sombre),
+/// avec en-tête et remerciement.
+struct SupportFooterView: View {
+    private func open(_ url: URL) {
         UIApplication.shared.open(url)
+    }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Text(String(localized: "support.header"))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
+            // Bouton Ko-fi : rempli, bleu Ko-fi, texte blanc, tasse + cœur
+            Button {
+                open(AppConstants.koFiURL)
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "cup.and.saucer.fill")
+                    Text(String(localized: "button.kofi"))
+                        .font(.headline)
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(AppConstants.kofiBlue, in: Capsule())
+                .shadow(color: AppConstants.kofiBlue.opacity(0.35), radius: 8, y: 3)
+            }
+            .buttonStyle(.plain)
+
+            // Bouton GitHub : rempli sombre, texte blanc, marque GitHub + handle
+            Button {
+                open(AppConstants.githubURL)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "mark.github")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "button.github"))
+                            .font(.headline)
+                        Text(String(localized: "github.handle"))
+                            .font(.caption)
+                            .font(.monospacedSystemFont(ofSize: 12, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Color(.label), in: Capsule())
+            }
+            .buttonStyle(.plain)
+
+            Text(String(localized: "support.thanks"))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 }
 
@@ -174,17 +229,7 @@ struct ProfileEditorView: View {
     }
 
     private func save() {
-        let edited = Profile(
-            id: profile.id,
-            name: name,
-            contactEmail: contactEmail,
-            username: username,
-            accountEmail: accountEmail,
-            mobile: mobile,
-            description: description
-        )
-
-        if profiles.profiles.firstIndex(where: { $0.id == edited.id }) == nil {
+        if profiles.profiles.firstIndex(where: { $0.id == profile.id }) == nil {
             // Nouveau profil
             profiles.add(Profile(
                 name: name,
@@ -195,7 +240,15 @@ struct ProfileEditorView: View {
                 description: description
             ))
         } else {
-            profiles.update(edited)
+            profiles.update(Profile(
+                id: profile.id,
+                name: name,
+                contactEmail: contactEmail,
+                username: username,
+                accountEmail: accountEmail,
+                mobile: mobile,
+                description: description
+            ))
         }
         dismiss()
     }
