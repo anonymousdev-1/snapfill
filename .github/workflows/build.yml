@@ -1,0 +1,21 @@
+name: Build SnapFill IPA
+
+on:
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ipa:
+    uses: Jeho974/ipa-build-template/.github/workflows/build-unsigned-ipa.yml@main
+    permissions:
+      contents: write
+    with:
+      kind: xcodegen
+      project_dir: .
+      app_name: snapfill
+      configuration: Release
+      runner: macos-26
+      bundle_id: com.anonymousdev-1.snapfill
+      source_name: SnapFill
+      release: false

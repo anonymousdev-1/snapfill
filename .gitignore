@@ -1,0 +1,26 @@
+# Xcode / Swift
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.xcuserstate
+
+# XcodeGen
+*.xcodeproj
+project.xcworkspace
+
+# macOS
+.DS_Store
+*.swp
+*.lock
+
+# Logs
+*.log
+
+# Tooling
+.swiftpm/
+Packages/
+.build/

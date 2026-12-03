@@ -1,0 +1,40 @@
+import Foundation
+
+/// Configuration fixede de l'app : point d'accès Zendesk et IDs des champs
+/// du formulaire « Snapstreaks Restore » (ticket_form_id = 149423).
+struct AppConstants {
+    /// Base de l'API Zendesk hébergée par Snapchat (Help Center).
+    static let zendeskBaseURL = "https://help.snapchat.com"
+
+    /// ID du formulaire « Snapstreaks Restore » (cf.
+    /// https://help.snapchat.com/hc/requests/new?ticket_form_id=149423)
+    static let ticketFormID = 149423
+
+    // MARK: - IDs des champs du formulaire (récupérés via l'API Zendesk)
+
+    /// Username
+    static let fieldUsername = 24281229
+    /// E-mail associé au compte Snapchat
+    static let fieldAccountEmail = 24335325
+    /// Numéro mobile (avec indicatif)
+    static let fieldMobile = 24369716
+    /// Type de conversation (champ tagger)
+    static let fieldChatType = 20471844629908
+    /// Nom d'utilisateur de l'ami (affiché si « un ami »)
+    static let fieldFriendUsername = 24369736
+    /// Nom du groupe (affiché si « groupe »)
+    static let fieldGroupName = 36936522119316
+
+    // MARK: - Valeurs du menu déroulant « Chat Type »
+
+    static let chatTypeIndividual = "snapstreak_restoration_individual"
+    static let chatTypeGroup = "snapstreak_restoration_group"
+
+    /// Objet du ticket (pré-sélectionné par le formulaire)
+    static let subject = "Snapstreaks Restore"
+
+    // MARK: - Liens (Ko-fi & GitHub)
+
+    static let koFiURL = URL(string: "https://ko-fi.com/T6S12AUCBR")!
+    static let githubURL = URL(string: "https://github.com/anonymousdev-1")!
+}
