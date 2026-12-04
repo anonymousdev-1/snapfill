@@ -18,4 +18,4 @@ jobs:
       runner: macos-26
       bundle_id: com.anonymousdev-1.snapfill
       source_name: SnapFill
-      release: false
+      release: true
