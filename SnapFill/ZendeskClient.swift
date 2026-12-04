@@ -132,9 +132,10 @@ final class ZendeskClient: ObservableObject {
         appendField(&customFields, AppConstants.fieldGroupName, group)
         appendField(&customFields, AppConstants.fieldDescription, profile.description)
 
-        let subject = chatType == .individual
-            ? "Restauration d'un streak Snapchat avec un ami"
-            : "Restauration d'un streak Snapchat de groupe"
+        // Sujet exact du formulaire « Snapstreaks Restore » (pré-sélectionné par le
+        // formulaire web). Snapchat routera le ticket selon ce sujet : un sujet
+        // différent fait créer le ticket sans qu'il soit traité (streak non restauré).
+        let subject = AppConstants.subject
         let description = profile.description.trimmingCharacters(in: .whitespacesAndNewlines)
         let comment = description
             .isEmpty
