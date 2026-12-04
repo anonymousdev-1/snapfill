@@ -46,7 +46,11 @@ final class ZendeskClient: ObservableObject {
         let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
         let pattern = "^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$"
-        return trimmed.range(of: pattern, options: .regularExpression, caseInsensitive: true) != nil
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else {
+            return false
+        }
+        let range = NSRange(location: 0, length: trimmed.utf16.count)
+        return regex.firstMatch(in: trimmed, options: [], range: range) != nil
     }
 
     /// Récupère l'authenticité/CSRF (requis pour toute requête en écriture).
@@ -131,10 +135,11 @@ final class ZendeskClient: ObservableObject {
         let subject = chatType == .individual
             ? "Restauration d'un streak Snapchat avec un ami"
             : "Restauration d'un streak Snapchat de groupe"
-        let comment = profile.description.trimmingCharacters(in: .whitespacesAndNewlines)
+        let description = profile.description.trimmingCharacters(in: .whitespacesAndNewlines)
+        let comment = description
             .isEmpty
             ? "Bonjour, je souhaite restaurer mon streak Snapchat :\n\n\(friend.isEmpty ? group : friend)\n\(chatType == .individual ? "Chat avec un ami" : "Groupe")"
-            : comment
+            : description
 
         var body = Dictionary<String, Any>()
         body["subject"] = subject
