@@ -7,13 +7,16 @@ permissions: { contents: write }
 
 jobs:
   ipa:
-    runs-on: macos-13
+    runs-on: macos-15
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: xcodebuild -version
+      - name: Select Xcode explicitly
+        run: |
+          # Point Xcode CLI explicitly at the default Xcode app, then verify
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
 
       - name: Bump MARKETING_VERSION (1.x.x)
         run: |
