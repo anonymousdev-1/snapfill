@@ -3,6 +3,7 @@ import SwiftUI
 /// Réglages : gestion des profils + section « À propos » + boutons de soutien (Ko-fi / GitHub).
 struct SettingsView: View {
     @StateObject private var profiles = ProfileManager.shared
+    @StateObject private var themeManager = ThemeManager.shared
     @Environment(\.dismiss) private var dismiss
 
     @State private var showEditor = false
@@ -11,6 +12,18 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                // MARK: Apparence
+                Section(String(localized: "settings.theme")) {
+                    Picker(String(localized: "settings.theme"), selection: $themeManager.theme) {
+                        Text(String(localized: "settings.theme.light")).tag(AppTheme.light)
+                        Text(String(localized: "settings.theme.dark")).tag(AppTheme.dark)
+                        Text(String(localized: "settings.theme.system")).tag(AppTheme.system)
+                    }
+                    Text(String(localized: "settings.theme.hint"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
                 // MARK: Profils
                 Section(String(localized: "settings.profiles")) {
                     ForEach(profiles.profiles) { p in

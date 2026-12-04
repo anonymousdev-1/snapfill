@@ -25,6 +25,8 @@ struct AppConstants {
     static let fieldFriendUsername = 24369736
     /// Nom du groupe (affiché si « groupe »)
     static let fieldGroupName = 36936522119316
+    /// Description / message du ticket
+    static let fieldDescription = 22808619
 
     // MARK: - Valeurs du menu déroulant « Chat Type »
 
