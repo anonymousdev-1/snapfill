@@ -144,7 +144,7 @@ struct SupportFooterView: View {
                         Text(String(localized: "button.github"))
                             .font(.headline)
                         Text(String(localized: "github.handle"))
-                            .font(.caption.monospacedSystemFont(weight: .medium))
+                            .font(Font.monospacedSystemFont(ofSize: 12, weight: .medium))
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
