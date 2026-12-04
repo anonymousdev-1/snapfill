@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// Configuration fixede de l'app : point d'accès Zendesk et IDs des champs
 /// du formulaire « Snapstreaks Restore » (ticket_form_id = 149423).
