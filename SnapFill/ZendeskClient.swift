@@ -168,6 +168,11 @@ final class ZendeskClient: ObservableObject {
         let pretty = (String(data: data, encoding: .utf8) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
 
         if (200..<300).contains(http.statusCode) {
+            // Réponse Zendesk : {"request":{"id":123,"url":"...","status":"new"}}
+            if let wrapper = try? JSONDecoder().decode(TicketResponse.self, from: data) {
+                return wrapper.request
+            }
+            // Fallback : structure plate (id au niveau racine)
             if let ticket = try? JSONDecoder().decode(TicketResult.self, from: data) {
                 return ticket
             }
@@ -227,4 +232,9 @@ private struct CSRFResponse: Decodable {
 private struct CSRFUser: Decodable {
     let authenticityToken: String
     enum CodingKeys: String, CodingKey { case authenticityToken = "authenticity_token" }
+}
+
+/// Enveloppe de la réponse Zendesk : {"request": {...}}
+private struct TicketResponse: Decodable {
+    let request: TicketResult
 }
