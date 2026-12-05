@@ -110,6 +110,9 @@ final class ZendeskClient: ObservableObject {
         if !accountEmail.isEmpty && !Self.isValidEmail(accountEmail) {
             throw ZendeskError.invalidEmail("L'e-mail associé au compte n'est pas une adresse valide : « \(accountEmail) » est mal formaté.")
         }
+        if profile.mobile.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            throw ZendeskError.invalidData("Le champ « Numéro mobile » est obligatoire (avec indicatif, ex. +33 6 12 34 56 78) : le formulaire Snapchat le requiert.")
+        }
         if friend.isEmpty && chatType == .individual {
             throw ZendeskError.invalidData("Remplissez le champ « Nom d'utilisateur de l'ami ».")
         }
@@ -153,7 +156,13 @@ final class ZendeskClient: ObservableObject {
             body["custom_fields"] = customFields
         }
 
-        let payload: [String: Any] = ["request": body, "ticket_form_id": AppConstants.ticketFormID]
+        // `ticket_form_id` DOIT être à l'intérieur de `request` (comme le formulaire web
+        // soumet request[ticket_form_id]). S'il est à la racine du payload, Zendesk ne
+        // active pas le formulaire et ignore les champs conditionnels (Chat Type,
+        // pseudo de l'ami, description) : le ticket est créé mais Snapchat ne peut pas
+        // le traiter → la flamme n'est pas restaurée.
+        body["ticket_form_id"] = AppConstants.ticketFormID
+        let payload: [String: Any] = ["request": body]
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.timeoutInterval = timeout
