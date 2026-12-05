@@ -162,7 +162,14 @@ final class ZendeskClient: ObservableObject {
         // pseudo de l'ami, description) : le ticket est créé mais Snapchat ne peut pas
         // le traiter → la flamme n'est pas restaurée.
         body["ticket_form_id"] = AppConstants.ticketFormID
-        let payload: [String: Any] = ["request": body]
+        // Le formulaire web soumet un champ « g-recaptcha-response » (token reCAPTCHA).
+        // Sa PRÉSENCE dans le payload active le traitement du formulaire par Zendesk :
+        // sans lui, le ticket est créé mais les champs conditionnels (chat type,
+        // pseudo de l'ami, mobile…) ne sont pas sauvegardés et Snapchat ne traite
+        // pas la demande → la flamme n'est pas restaurée. On l'envoie (vide si on
+        // n'a pas de token valide) pour que le formulaire soit pris en compte.
+        var payload: [String: Any] = ["request": body]
+        payload["g-recaptcha-response"] = ""
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.timeoutInterval = timeout
