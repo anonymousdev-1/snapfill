@@ -132,6 +132,12 @@ final class ZendeskClient: ObservableObject {
         // ---- Validation côté client ----
         try Self.validate(profile: profile, chatType: chatType, friendUsername: friendUsername, groupName: groupName)
 
+        // Variables utilisees ci-dessous (re-declarees apres la validation).
+        let contactEmail = profile.contactEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+        let accountEmail = profile.accountEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+        let friend = friendUsername.trimmingCharacters(in: .whitespacesAndNewlines)
+        let group = groupName.trimmingCharacters(in: .whitespacesAndNewlines)
+
         let csrf = try await fetchCSRFToken()
         guard let url = URL(string: "\(baseURL)/api/v2/requests") else {
             throw ZendeskError.invalidData("URL invalide.")
