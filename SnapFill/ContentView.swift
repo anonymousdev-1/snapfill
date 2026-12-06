@@ -1,4 +1,5 @@
 import SwiftUI
+import SafariServices
 
 /// Écran principal : le formulaire Snapchat pré-rempli.
 /// Seuls « type de conversation » et « nom de l'ami / du groupe » restent libres.
@@ -13,7 +14,8 @@ struct ContentView: View {
     @State private var wantsToSaveFriend: Bool = false
 
     @State private var isSubmitting = false
-    @State private var ticketID: Int?
+    @State private var showBrowser = false
+    @State private var browserOpened = false
     @State private var errorMessage: String?
     @State private var showConfirm = false
     @State private var showSettings = false
@@ -60,20 +62,19 @@ struct ContentView: View {
                     friendUsername = name
                 }
             }
+            .sheet(isPresented: $showBrowser) {
+                SafariView(url: AppConstants.formURL)
+            }
             .alert(String(localized: "alert.confirm.title"), isPresented: $showConfirm) {
                 Button(String(localized: "button.submit"), role: .destructive) { performSubmit() }
                 Button(String(localized: "button.cancel"), role: .cancel) {}
             } message: {
                 Text(String(localized: "alert.confirm.message"))
             }
-            .alert(String(localized: "state.success.title"), isPresented: .constant(ticketID != nil)) {
-                Button(String(localized: "button.settings"), role: .cancel) { ticketID = nil }
+            .alert(String(localized: "state.success.title"), isPresented: .constant(browserOpened)) {
+                Button(String(localized: "button.cancel"), role: .cancel) { browserOpened = false }
             } message: {
-                if let id = ticketID {
-                    Text(String(format: String(localized: "state.success.message"), String(id)))
-                } else {
-                    EmptyView()
-                }
+                Text(String(localized: "state.success.browser"))
             }
             .alert(String(localized: "state.error.title"), isPresented: .constant(errorMessage != nil)) {
                 Button(String(localized: "button.cancel"), role: .cancel) { errorMessage = nil }
@@ -307,11 +308,6 @@ struct ContentView: View {
 
     private func performSubmit() {
         guard let p = profile else { return }
-        let missing = chatType == .individual ? friendUsername.isEmpty : groupName.isEmpty
-        if missing {
-            errorMessage = String(localized: "state.error.invalid")
-            return
-        }
         isSubmitting = true
         Task {
             do {
@@ -319,22 +315,38 @@ struct ContentView: View {
                 var submitted = p
                 submitted.description = description
 
-                let result = try await ZendeskClient.shared.submit(
+                // Validation cote client : on verifie que tout est coherent avant
+                // d'ouvrir le formulaire dans le navigateur.
+                try ZendeskClient.validate(
                     profile: submitted,
                     chatType: chatType,
                     friendUsername: friendUsername,
                     groupName: groupName
                 )
-                ticketID = result.id
+
+                // La soumission se fait DANS LE NAVIGUATEUR SYSTEME : le formulaire web
+                // Snapchat est protégé par reCAPTCHA (token valide généré par le
+                // navigateur). Une app native (sans WebView) ne peut pas générer ce
+                // token, donc Snapchat ne traite pas les tickets envoyés via l'API.
+                // En ouvrant SFSafariViewController, le reCAPTCHA passe et Snapchat
+                // traite la demande → la flamme est restaurée.
+                DispatchQueue.main.async {
+                    browserOpened = true
+                    showBrowser = true
+                }
 
                 // Option enregistrer le pseudo de l'ami
                 if wantsToSaveFriend && chatType == .individual {
                     savedUsernames.save(friendUsername)
                 }
             } catch {
-                errorMessage = error.localizedDescription
+                DispatchQueue.main.async {
+                    errorMessage = error.localizedDescription
+                }
             }
-            isSubmitting = false
+            DispatchQueue.main.async {
+                isSubmitting = false
+            }
         }
     }
 }
@@ -405,4 +417,19 @@ struct SavedFriendsView: View {
             }
         }
     }
+}
+
+
+// MARK: - Navigateur système (SFSafariViewController)
+
+/// Ouvre le formulaire Snapchat dans le navigateur systeme intégré (SFSafariViewController).
+/// C'est un navigateur réel : le reCAPTCHA fonctionne, donc Snapchat traite la demande.
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        SFSafariViewController(url: url)
+    }
+
+    func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
 }

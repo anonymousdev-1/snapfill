@@ -83,19 +83,15 @@ final class ZendeskClient: ObservableObject {
         return wrapper.user.authenticityToken
     }
 
-    /// Envoie la demande Zendesk (formulaire Snapchat Streak Restoration).
-    /// - Parameters:
-    ///   - profile: le profil pré-rempli
-    ///   - chatType: `individual` ou `group`
-    ///   - friendUsername: nom d'utilisateur du/des ami(s) (obligatoire)
-    ///   - groupName: nom du groupe (obligatoire en mode groupe)
-    func submit(
+    /// Validation côté client (le Zendesk renvoie 422 RecordInvalid si ces champs sont invalides).
+    /// Utilisée avant d'ouvrir le formulaire dans le navigateur : on vérifie que tout
+    /// est cohérent pour que l'utilisateur ne se retrouve pas avec un formulaire invalide.
+    static func validate(
         profile: Profile,
         chatType: ChatType,
         friendUsername: String,
         groupName: String
-    ) async throws -> TicketResult {
-        // ---- Validation côté client (le Zendesk renvoie 422 RecordInvalid si ces champs sont invalides) ----
+    ) throws {
         let contactEmail = profile.contactEmail.trimmingCharacters(in: .whitespacesAndNewlines)
         let accountEmail = profile.accountEmail.trimmingCharacters(in: .whitespacesAndNewlines)
         let friend = friendUsername.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -119,6 +115,22 @@ final class ZendeskClient: ObservableObject {
         if group.isEmpty && chatType == .group {
             throw ZendeskError.invalidData("Remplissez le champ « Nom du groupe ».")
         }
+    }
+
+    /// Envoie la demande Zendesk (formulaire Snapchat Streak Restoration).
+    /// - Parameters:
+    ///   - profile: le profil pré-rempli
+    ///   - chatType: `individual` ou `group`
+    ///   - friendUsername: nom d'utilisateur du/des ami(s) (obligatoire)
+    ///   - groupName: nom du groupe (obligatoire en mode groupe)
+    func submit(
+        profile: Profile,
+        chatType: ChatType,
+        friendUsername: String,
+        groupName: String
+    ) async throws -> TicketResult {
+        // ---- Validation côté client ----
+        try Self.validate(profile: profile, chatType: chatType, friendUsername: friendUsername, groupName: groupName)
 
         let csrf = try await fetchCSRFToken()
         guard let url = URL(string: "\(baseURL)/api/v2/requests") else {

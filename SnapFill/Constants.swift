@@ -36,6 +36,14 @@ struct AppConstants {
     /// Objet du ticket (pré-sélectionné par le formulaire)
     static let subject = "Snapstreaks Restore"
 
+    /// URL du formulaire web « Snapstreaks Restore ».
+    /// C'est le formulaire qui RESTORE LA FLAMBEE : il est protégé par reCAPTCHA
+    /// (token valide généré par le navigateur). Une app native (sans WebView) ne
+    /// peut pas générer ce token, donc la soumission se fait dans le navigateur
+    /// système (SFSafariViewController) pour que Snapchat traite la demande.
+    /// Le chemin correct est « fr-fr » (et non « fr ») avec « co=true ».
+    static let formURL = URL(string: "https://help.snapchat.com/hc/fr-fr/requests/new?co=true&ticket_form_id=149423")!
+
     // MARK: - Liens (Ko-fi & GitHub)
 
     static let koFiURL = URL(string: "https://ko-fi.com/T6S12AUCBR")!

@@ -13384,6 +13384,245 @@
           }
         }
       }
+    },
+    "state.success.browser": {
+      "extractionState": "extracted",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "en_AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "en_GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "es_419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le formulaire s'ouvre dans le navigateur. Complétez et soumettez pour restaurer la flamme."
+          }
+        },
+        "fr_CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le formulaire s'ouvre dans le navigateur. Complétez et soumettez pour restaurer la flamme."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "pt_BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "pt_PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "zh_CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "zh_HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        },
+        "zh_TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The form opens in your browser. Complete and submit to restore the streak."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
