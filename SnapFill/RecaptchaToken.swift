@@ -46,17 +46,29 @@ final class RecaptchaTokenProvider: ObservableObject {
         }
 
         // Recharge le HTML (réinitialise l'état entre deux appels).
-        let html = recaptchaHTML
-        webView.loadHTMLString(html, baseURL: nil)
+        webView.loadHTMLString(recaptchaHTML, baseURL: nil)
 
-        // Récupère le token dès qu'il est disponible.
+        var done = false
+        func finish(_ t: String?) {
+            if done { return }
+            done = true
+            completion(t)
+        }
+
+        // Timeout : après 25s, on donne quand même ce qu'on a (probablement nil).
+        let timeoutItem = DispatchWorkItem { [weak self] in
+            finish(self?.token)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 25.0, execute: timeoutItem)
+
+        // Poll : vérifie toutes les 1s si le token est arrivé.
         let poll = DispatchSource.makeTimerSource(queue: .main)
-        poll.schedule(deadline: .now() + 2.0, repeating: DispatchTimeInterval.second)
-        poll.schedule(timeout: .now() + 25.0)
+        poll.schedule(deadline: .now() + 2.0, repeating: DispatchTimeInterval.seconds(1))
         poll.setEventHandler { [weak self] in
             if let t = self?.token {
                 poll.cancel()
-                completion(t)
+                timeoutItem.cancel()
+                finish(t)
             }
         }
         poll.resume()
