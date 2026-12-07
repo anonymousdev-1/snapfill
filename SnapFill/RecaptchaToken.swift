@@ -51,7 +51,7 @@ final class RecaptchaTokenProvider: ObservableObject {
 
         // Récupère le token dès qu'il est disponible.
         let poll = DispatchSource.makeTimerSource(queue: .main)
-        poll.schedule(deadline: .now() + 2.0, repeating: .second)
+        poll.schedule(deadline: .now() + 2.0, repeating: DispatchTimeInterval.second)
         poll.schedule(timeout: .now() + 25.0)
         poll.setEventHandler { [weak self] in
             if let t = self?.token {
