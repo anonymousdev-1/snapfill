@@ -1,11 +1,11 @@
 import SwiftUI
-import SafariServices
 
 /// Écran principal : le formulaire Snapchat pré-rempli.
 /// Seuls « type de conversation » et « nom de l'ami / du groupe » restent libres.
 struct ContentView: View {
     @StateObject private var profiles = ProfileManager.shared
     @StateObject private var savedUsernames = SavedUsernameStore.shared
+    @StateObject private var recaptcha = RecaptchaTokenProvider()
 
     @State private var description: String = ""
     @State private var chatType: ChatType = .individual
@@ -14,8 +14,7 @@ struct ContentView: View {
     @State private var wantsToSaveFriend: Bool = false
 
     @State private var isSubmitting = false
-    @State private var showBrowser = false
-    @State private var browserOpened = false
+    @State private var ticketID: Int?
     @State private var errorMessage: String?
     @State private var showConfirm = false
     @State private var showSettings = false
@@ -62,19 +61,20 @@ struct ContentView: View {
                     friendUsername = name
                 }
             }
-            .sheet(isPresented: $showBrowser) {
-                SafariView(url: AppConstants.formURL)
-            }
             .alert(String(localized: "alert.confirm.title"), isPresented: $showConfirm) {
                 Button(String(localized: "button.submit"), role: .destructive) { performSubmit() }
                 Button(String(localized: "button.cancel"), role: .cancel) {}
             } message: {
                 Text(String(localized: "alert.confirm.message"))
             }
-            .alert(String(localized: "state.success.title"), isPresented: .constant(browserOpened)) {
-                Button(String(localized: "button.cancel"), role: .cancel) { browserOpened = false }
+            .alert(String(localized: "state.success.title"), isPresented: .constant(ticketID != nil)) {
+                Button(String(localized: "button.settings"), role: .cancel) { ticketID = nil }
             } message: {
-                Text(String(localized: "state.success.browser"))
+                if let id = ticketID {
+                    Text(String(format: String(localized: "state.success.message"), String(id)))
+                } else {
+                    EmptyView()
+                }
             }
             .alert(String(localized: "state.error.title"), isPresented: .constant(errorMessage != nil)) {
                 Button(String(localized: "button.cancel"), role: .cancel) { errorMessage = nil }
@@ -316,7 +316,7 @@ struct ContentView: View {
                 submitted.description = description
 
                 // Validation cote client : on verifie que tout est coherent avant
-                // d'ouvrir le formulaire dans le navigateur.
+                // de soumettre.
                 try ZendeskClient.validate(
                     profile: submitted,
                     chatType: chatType,
@@ -324,15 +324,33 @@ struct ContentView: View {
                     groupName: groupName
                 )
 
-                // La soumission se fait DANS LE NAVIGUATEUR SYSTEME : le formulaire web
-                // Snapchat est protégé par reCAPTCHA (token valide généré par le
-                // navigateur). Une app native (sans WebView) ne peut pas générer ce
-                // token, donc Snapchat ne traite pas les tickets envoyés via l'API.
-                // En ouvrant SFSafariViewController, le reCAPTCHA passe et Snapchat
-                // traite la demande → la flamme est restaurée.
+                // Genere un token reCAPTCHA valide via un WebView minimal (le seul
+                // moyen d'obtenir le token qui fait que Snapchat traite le ticket).
+                let recaptchaToken = await withCheckedContinuation { continuation in
+                    recaptcha.fetchToken { token in
+                        continuation.resume(returning: token)
+                    }
+                }
+                guard let token = recaptchaToken, !token.isEmpty, !token.hasPrefix("__ERROR__") else {
+                    throw ZendeskError.invalidData(
+                        "Le token de securite (reCAPTCHA) n'a pas pu etre obtenu. " +
+                        "Verifiez votre connexion et reessayez."
+                    )
+                }
+
+                // Soumet la demande via l'API Zendesk avec TOUTS les champs pre-remplis
+                // ET le token reCAPTCHA valide : Snapchat traite alors le ticket et
+                // restaure la flamme (sans saisie manuelle).
+                let result = try await ZendeskClient.shared.submit(
+                    profile: submitted,
+                    chatType: chatType,
+                    friendUsername: friendUsername,
+                    groupName: groupName,
+                    recaptchaToken: token
+                )
+
                 DispatchQueue.main.async {
-                    browserOpened = true
-                    showBrowser = true
+                    ticketID = result.id
                 }
 
                 // Option enregistrer le pseudo de l'ami
@@ -417,19 +435,4 @@ struct SavedFriendsView: View {
             }
         }
     }
-}
-
-
-// MARK: - Navigateur système (SFSafariViewController)
-
-/// Ouvre le formulaire Snapchat dans le navigateur systeme intégré (SFSafariViewController).
-/// C'est un navigateur réel : le reCAPTCHA fonctionne, donc Snapchat traite la demande.
-struct SafariView: UIViewControllerRepresentable {
-    let url: URL
-
-    func makeUIViewController(context: Context) -> SFSafariViewController {
-        SFSafariViewController(url: url)
-    }
-
-    func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
 }

@@ -123,11 +123,14 @@ final class ZendeskClient: ObservableObject {
     ///   - chatType: `individual` ou `group`
     ///   - friendUsername: nom d'utilisateur du/des ami(s) (obligatoire)
     ///   - groupName: nom du groupe (obligatoire en mode groupe)
+    ///   - recaptchaToken: token reCAPTCHA valide (généré par un navigateur/WebView).
+    ///     Snapchat ne traite le ticket de restauration que si ce token est valide.
     func submit(
         profile: Profile,
         chatType: ChatType,
         friendUsername: String,
-        groupName: String
+        groupName: String,
+        recaptchaToken: String
     ) async throws -> TicketResult {
         // ---- Validation côté client ----
         try Self.validate(profile: profile, chatType: chatType, friendUsername: friendUsername, groupName: groupName)
@@ -187,7 +190,7 @@ final class ZendeskClient: ObservableObject {
         // pas la demande → la flamme n'est pas restaurée. On l'envoie (vide si on
         // n'a pas de token valide) pour que le formulaire soit pris en compte.
         var payload: [String: Any] = ["request": body]
-        payload["g-recaptcha-response"] = ""
+        payload["g-recaptcha-response"] = recaptchaToken
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.timeoutInterval = timeout

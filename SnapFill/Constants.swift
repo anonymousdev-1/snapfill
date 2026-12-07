@@ -36,6 +36,11 @@ struct AppConstants {
     /// Objet du ticket (pré-sélectionné par le formulaire)
     static let subject = "Snapstreaks Restore"
 
+    /// Sitekey reCAPTCHA v3 du formulaire Snapchat (prélevé sur le formulaire web).
+    /// Le token valide généré avec cette clé est ce qui fait que Snapchat traite
+    /// le ticket de restauration de la flamme.
+    static let recaptchaSiteKey = "6Lc6H1UrAAAAAOk1jhtl8xM3ppYNtG5e27BK8RNU"
+
     /// URL du formulaire web « Snapstreaks Restore ».
     /// C'est le formulaire qui RESTORE LA FLAMBEE : il est protégé par reCAPTCHA
     /// (token valide généré par le navigateur). Une app native (sans WebView) ne
