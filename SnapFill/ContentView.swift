@@ -332,7 +332,7 @@ struct ContentView: View {
                     }
                 }
                 guard let token = recaptchaToken, !token.isEmpty, !token.hasPrefix("__ERROR__") else {
-                    throw ZendeskError.invalidData(
+                    throw ZendeskClient.ZendeskError.invalidData(
                         "Le token de securite (reCAPTCHA) n'a pas pu etre obtenu. " +
                         "Verifiez votre connexion et reessayez."
                     )
