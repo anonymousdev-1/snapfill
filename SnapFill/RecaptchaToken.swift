@@ -56,10 +56,11 @@ final class RecaptchaTokenProvider: ObservableObject {
         done = false
         pendingCompletion = completion
 
-        guard let webView = webView, let url = URL(string: AppConstants.formURL) else {
+        guard let webView = webView else {
             finish(nil)
             return
         }
+        let url = AppConstants.formURL
 
         // Charge la VRAIE page de formulaire Snapchat : l'origine est
         // help.snapchat.com, valide pour reCAPTCHA v3 (contrairement à
@@ -70,7 +71,9 @@ final class RecaptchaTokenProvider: ObservableObject {
         timeoutItem = DispatchWorkItem { [weak self] in
             self?.finish(self?.token)
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 30.0, execute: timeoutItem)
+        if let ti = timeoutItem {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 30.0, execute: ti)
+        }
 
         // Poll : vérifie si grecaptcha est disponible, puis exécute.
         attemptExecute()

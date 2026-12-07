@@ -473,11 +473,6 @@ final class RecaptchaWebViewController: UIViewController {
         title = "Snapchat"
     }
 
-    @available(iOS 16.0, *)
-    override func traitCollectionDidChange(from previousTraitCollection: UITraitCollection?) {
-        // Adapte le bar si nécessaire
-    }
-
     override func viewDidLoad() {
         super.viewDidLoad()
         guard let wv = provider.webView else { return }
