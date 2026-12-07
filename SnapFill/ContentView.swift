@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 
 /// Écran principal : le formulaire Snapchat pré-rempli.
 /// Seuls « type de conversation » et « nom de l'ami / du groupe » restent libres.
@@ -16,6 +17,7 @@ struct ContentView: View {
     @State private var isSubmitting = false
     @State private var ticketID: Int?
     @State private var errorMessage: String?
+    @State private var showRecaptchaWebView = false
     @State private var showConfirm = false
     @State private var showSettings = false
     @State private var showSavedFriends = false
@@ -66,6 +68,9 @@ struct ContentView: View {
                 Button(String(localized: "button.cancel"), role: .cancel) {}
             } message: {
                 Text(String(localized: "alert.confirm.message"))
+            }
+            .sheet(isPresented: $showRecaptchaWebView) {
+                RecaptchaWebView(provider: recaptcha)
             }
             .alert(String(localized: "state.success.title"), isPresented: .constant(ticketID != nil)) {
                 Button(String(localized: "button.settings"), role: .cancel) { ticketID = nil }
@@ -324,12 +329,19 @@ struct ContentView: View {
                     groupName: groupName
                 )
 
-                // Genere un token reCAPTCHA valide via un WebView minimal (le seul
-                // moyen d'obtenir le token qui fait que Snapchat traite le ticket).
+                // Genere un token reCAPTCHA valide en chargeant la VRAIE page
+                // Snapchat dans un WebView visible (reCAPTCHA n'initialise pas
+                // sur une origine about:blank). Le WebView ne sert qu'a cela.
+                DispatchQueue.main.async {
+                    showRecaptchaWebView = true
+                }
                 let recaptchaToken = await withCheckedContinuation { continuation in
                     recaptcha.fetchToken { token in
                         continuation.resume(returning: token)
                     }
+                }
+                DispatchQueue.main.async {
+                    showRecaptchaWebView = false
                 }
                 guard let token = recaptchaToken, !token.isEmpty, !token.hasPrefix("__ERROR__") else {
                     throw ZendeskClient.ZendeskError.invalidData(
@@ -435,4 +447,50 @@ struct SavedFriendsView: View {
             }
         }
     }
+}
+
+// MARK: - WebView reCAPTCHA (visible pendant la génération du token)
+
+/// Présente le WKWebView du provider, chargé de la vraie page Snapchat, pour
+/// que reCAPTCHA initialise correctement et génère un token valide.
+struct RecaptchaWebView: UIViewControllerRepresentable {
+    let provider: RecaptchaTokenProvider
+
+    func makeUIViewController(context: Context) -> RecaptchaWebViewController {
+        RecaptchaWebViewController(provider: provider)
+    }
+
+    func updateUIViewController(_ vc: RecaptchaWebViewController, context: Context) {}
+}
+
+final class RecaptchaWebViewController: UIViewController {
+    private let provider: RecaptchaTokenProvider
+
+    init(provider: RecaptchaTokenProvider) {
+        self.provider = provider
+        super.init(nibName: nil, bundle: nil)
+        modalPresentationStyle = .fullScreen
+        title = "Snapchat"
+    }
+
+    @available(iOS 16.0, *)
+    override func traitCollectionDidChange(from previousTraitCollection: UITraitCollection?) {
+        // Adapte le bar si nécessaire
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        guard let wv = provider.webView else { return }
+        wv.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(wv)
+        NSLayoutConstraint.activate([
+            wv.topAnchor.constraint(equalTo: view.topAnchor),
+            wv.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            wv.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            wv.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+        ])
+        // Le chargement de la page est déjà déclenché par fetchToken.
+    }
+
+    @objc required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 }
